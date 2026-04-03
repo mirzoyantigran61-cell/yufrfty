@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>YourTigranMods - Իրավական Տեղեկատվական Համակարգ</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Armenian:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- PDF Viewer -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #1a3a5c;
+            --primary-dark: #0f2b45;
+            --primary-light: #2a5a8c;
+            --secondary: #c88a20;
+            --secondary-light: #e8a838;
+            --text-dark: #1a1a2e;
+            --text-light: #4a5568;
+            --text-muted: #718096;
+            --bg-light: #f5f7fa;
+            --bg-white: #ffffff;
+            --border: #e1e8ed;
+            --shadow: 0 2px 8px rgba(0,0,0,0.05);
+            --shadow-lg: 0 10px 30px rgba(0,0,0,0.1);
+            --success: #27ae60;
+            --error: #e74c3c;
+            --warning: #f39c12;
+        }
+        
+        body {
+            font-family: 'Inter', 'Noto Sans Armenian', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+        
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        
+        .logo i {
+            font-size: 1.8rem;
+            color: var(--secondary);
+        }
+        
+        .logo span {
+            background: linear-gradient(135deg, #fff, var(--secondary-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .logo small {
+            font-size: 0.7rem;
+            font-weight: normal;
+            color: rgba(255,255,255,0.7);
+        }
+        
+        /* Navigation */
+        .nav {
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            position: sticky;
+            top: 72px;
+            z-index: 99;
+            overflow-x: auto;
+        }
+        
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .nav-item {
+            padding: 1rem 0;
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-bottom: 3px solid transparent;
+            transition: 0.3s;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            color: var(--primary);
+            border-bottom-color: var(--secondary);
+        }
+        
+        /* Main Layout */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: calc(100vh - 200px);
+        }
+        
+        /* Content Area */
+        .content-area {
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            min-height: 500px;
+        }
+        
+        .breadcrumb {
+            margin-bottom: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .breadcrumb a {
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        /* File Viewer */
+        .file-viewer {
+            margin-top: 1rem;
+        }
+        
+        .pdf-viewer {
+            width: 100%;
+            height: 80vh;
+            border: none;
+            border-radius: 8px;
+        }
+        
+        .text-viewer {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 8px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        
+        .image-viewer {
+            max-width: 100%;
+            border-radius: 8px;
+        }
+        
+        /* Admin Panel */
+        .admin-panel {
+            display: none;
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            border: 2px solid var(--secondary);
+        }
+        
+        .admin-panel.active {
+            display: block;
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--secondary);
+        }
+        
+        .admin-header h2 {
+            color: var(--primary);
+        }
+        
+        .page-manager {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .page-card {
+            background: var(--bg-light);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+        }
+        
+        .page-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .page-card h3 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .page-card p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+        
+        .file-info {
+            background: rgba(0,0,0,0.05);
+            padding: 0.5rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            margin: 0.5rem 0;
+            word-break: break-all;
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            margin: 1rem 0;
+            transition: 0.3s;
+        }
+        
+        .upload-area.drag-over {
+            border-color: var(--secondary);
+            background: rgba(200,138,32,0.05);
+        }
+        
+        /* Login Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 400px;
+        }
+        
+        .modal-content h2 {
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+        
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .modal-content button {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .modal-content button:hover {
+            background: var(--primary-light);
+        }
+        
+        .error-msg {
+            color: var(--error);
+            margin-top: 0.5rem;
+            display: none;
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-light);
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--secondary-light);
+        }
+        
+        .btn-danger {
+            background: var(--error);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.3s;
+        }
+        
+        .loading-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--secondary);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary-dark);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Admin Button */
+        .admin-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            z-index: 99;
+            transition: 0.3s;
+        }
+        
+        .admin-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Footer */
+        .footer {
+            background: var(--primary-dark);
+            color: rgba(255,255,255,0.7);
+            padding: 2rem;
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+            
+            .content-area {
+                padding: 1rem;
+            }
+            
+            .page-manager {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-container {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .nav {
+                top: 110px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+    
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <i class="fas fa-gavel"></i>
+                <div>
+                    <span>YourTigranMods</span><br>
+                    <small>Իրավական Տեղեկատվական Համակարգ</small>
+                </div>
+            </div>
+            <div class="auth-info" id="authInfo">
+                <span id="userStatus"></span>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-container" id="navContainer"></div>
+    </nav>
+    
+    <!-- Main Container -->
+    <div class="main-container">
+        <div class="content-area" id="contentArea">
+            <div class="breadcrumb">
+                <a onclick="loadPage('home')">Գլխավոր</a> / <span id="currentLocation">Բարի գալուստ</span>
+            </div>
+            <div id="dynamicContent"></div>
+        </div>
+    </div>
+    
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <h2><i class="fas fa-crown"></i> Админ Панель - YourTigranMods</h2>
+            <button class="btn-secondary" id="closeAdminPanelBtn">Փակել</button>
+        </div>
+        
+        <div class="page-manager" id="pageManager"></div>
+    </div>
+    
+    <!-- Admin Button -->
+    <div class="admin-btn" id="adminBtn">
+        <i class="fas fa-user-shield"></i>
+    </div>
+    
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <h2><i class="fas fa-lock"></i> Մուտք Ադմին Պանել</h2>
+            <input type="text" id="loginEmail" placeholder="Email">
+            <input type="password" id="loginPassword" placeholder="Password">
+            <button id="loginSubmit">Մուտք</button>
+            <div class="error-msg" id="loginError"></div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2024 YourTigranMods Legal Information System | Բոլոր իրավունքները պաշտպանված են</p>
+        <p>Իրավական ակտերի պաշտոնական հրապարակում</p>
+    </footer>
+    
+    <script>
+        // ========== INITIAL DATA ==========
+        let currentUser = null;
+        let currentPage = 'home';
+        
+        // Страницы (можно добавлять сколько угодно)
+        let pages = [
+            { id: 1, name: "Սահմանադրություն", nameRu: "Конституция", nameEn: "Constitution", icon: "fa-gavel", file: null, fileType: null, fileName: null },
+            { id: 2, name: "Քաղաքացիական օրենսգիրք", nameRu: "Гражданский кодекс", nameEn: "Civil Code", icon: "fa-book", file: null, fileType: null, fileName: null },
+            { id: 3, name: "Քրեական օրենսգիրք", nameRu: "Уголовный кодекс", nameEn: "Criminal Code", icon: "fa-balance-scale", file: null, fileType: null, fileName: null },
+            { id: 4, name: "Աշխատանքային օրենսգիրք", nameRu: "Трудовой кодекс", nameEn: "Labor Code", icon: "fa-briefcase", file: null, fileType: null, fileName: null },
+            { id: 5, name: "Ընտանեկան օրենսգիրք", nameRu: "Семейный кодекс", nameEn: "Family Code", icon: "fa-heart", file: null, fileType: null, fileName: null },
+            { id: 6, name: "Հարկային օրենսգիրք", nameRu: "Налоговый кодекс", nameEn: "Tax Code", icon: "fa-chart-line", file: null, fileType: null, fileName: null },
+            { id: 7, name: "Վարչական օրենսգիրք", nameRu: "Административный кодекс", nameEn: "Administrative Code", icon: "fa-building", file: null, fileType: null, fileName: null },
+            { id: 8, name: "Դատական օրենսգիրք", nameRu: "Судебный кодекс", nameEn: "Judicial Code", icon: "fa-gavel", file: null, fileType: null, fileName: null },
+            { id: 9, name: "Կառավարության որոշումներ", nameRu: "Постановления Правительства", nameEn: "Government Decrees", icon: "fa-file-alt", file: null, fileType: null, fileName: null },
+            { id: 10, name: "Դատական վճիռներ", nameRu: "Судебные решения", nameEn: "Court Decisions", icon: "fa-file-signature", file: null, fileType: null, fileName: null },
+            { id: 11, name: "Միջազգային պայմանագրեր", nameRu: "Международные договоры", nameEn: "International Treaties", icon: "fa-globe", file: null, fileType: null, fileName: null },
+            { id: 12, name: "Իրավական բառարան", nameRu: "Юридический словарь", nameEn: "Legal Dictionary", icon: "fa-search", file: null, fileType: null, fileName: null }
+        ];
+        
+        // Загруженные файлы из localStorage
+        function loadFilesFromStorage() {
+            const saved = localStorage.getItem('yourtigranmods_files');
+            if (saved) {
+                const files = JSON.parse(saved);
+                pages.forEach(page => {
+                    const savedFile = files.find(f => f.id === page.id);
+                    if (savedFile) {
+                        page.file = savedFile.file;
+                        page.fileType = savedFile.fileType;
+                        page.fileName = savedFile.fileName;
+                    }
+                });
+            }
+        }
+        
+        function saveFilesToStorage() {
+            const files = pages.map(page => ({
+                id: page.id,
+                file: page.file,
+                fileType: page.fileType,
+                fileName: page.fileName
+            }));
+            localStorage.setItem('yourtigranmods_files', JSON.stringify(files));
+        }
+        
+        // Пользователи (админы)
+        let users = [
+            { id: 1, username: 'Erik Ohanjanyan', email: 'mirzoyantigran61@gmail.com', role: 'owner', password: 'TigranOwner2024' },
+            { id: 2, username: 'Admin', email: 'admin@yourtigranmods.org', role: 'admin', password: 'AdminVIP2024' }
+        ];
+        
+        // Показать уведомление
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.background = type === 'success' ? '#27ae60' : type === 'error' ? '#e74c3c' : '#c88a20';
+            toast.innerHTML = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        // Показать лоадер
+        function showLoading(show) {
+            const loader = document.getElementById('loadingOverlay');
+            if (show) loader.classList.add('active');
+            else loader.classList.remove('active');
+        }
+        
+        // Загрузка страницы
+        async function loadPage(pageId) {
+            showLoading(true);
+            currentPage = pageId;
+            
+            if (pageId === 'home') {
+                renderHome();
+                showLoading(false);
+                return;
+            }
+            
+            const page = pages.find(p => p.id == pageId);
+            if (!page) {
+                renderHome();
+                showLoading(false);
+                return;
+            }
+            
+            document.getElementById('currentLocation').innerHTML = `<a onclick="loadPage('home')">Գլխավոր</a> / ${page.name}`;
+            
+            if (page.file && page.fileType) {
+                renderFileViewer(page);
+            } else {
+                document.getElementById('dynamicContent').innerHTML = `
+                    <div style="text-align: center; padding: 4rem;">
+                        <i class="fas fa-file-alt" style="font-size: 4rem; color: var(--text-muted);"></i>
+                        <h3>${page.name}</h3>
+                        <p style="color: var(--text-muted); margin-top: 1rem;">Փաստաթուղթ դեռ չի ավելացվել</p>
+                        ${currentUser ? `<button class="btn-primary" onclick="openAdminPanel()" style="margin-top: 1rem;"><i class="fas fa-upload"></i> Ավելացնել փաստաթուղթ</button>` : ''}
+                    </div>
+                `;
+            }
+            showLoading(false);
+        }
+        
+        // Рендер файла
+        function renderFileViewer(page) {
+            const fileData = page.file;
+            const fileType = page.fileType;
+            const fileName = page.fileName;
+            
+            let viewerHtml = '';
+            
+            if (fileType === 'application/pdf') {
+                // Для PDF создаём blob URL
+                const blob = base64ToBlob(fileData, fileType);
+                const url = URL.createObjectURL(blob);
+                viewerHtml = `
+                    <div class="file-viewer">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h3><i class="fas fa-file-pdf" style="color: #e74c3c;"></i> ${page.name}</h3>
+                            <div>
+                                <button class="btn-outline" onclick="downloadFile('${page.id}')"><i class="fas fa-download"></i> Ներբեռնել</button>
+                            </div>
+                        </div>
+                        <iframe src="${url}" class="pdf-viewer" width="100%" height="700px"></iframe>
+                    </div>
+                `;
+            } else if (fileType === 'text/plain' || fileName?.endsWith('.txt')) {
+                const text = atob(fileData);
+                viewerHtml = `
+                    <div class="file-viewer">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h3><i class="fas fa-file-alt"></i> ${page.name}</h3>
+                            <div>
+                                <button class="btn-outline" onclick="downloadFile('${page.id}')"><i class="fas fa-download"></i> Ներբեռնել</button>
+                            </div>
+                        </div>
+                        <div class="text-viewer">${escapeHtml(text)}</div>
+                    </div>
+                `;
+            } else if (fileType.startsWith('image/')) {
+                const blob = base64ToBlob(fileData, fileType);
+                const url = URL.createObjectURL(blob);
+                viewerHtml = `
+                    <div class="file-viewer">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h3><i class="fas fa-file-image"></i> ${page.name}</h3>
+                            <div>
+                                <button class="btn-outline" onclick="downloadFile('${page.id}')"><i class="fas fa-download"></i> Ներբեռնել</button>
+                            </div>
+                        </div>
+                        <img src="${url}" class="image-viewer" style="max-width: 100%;">
+                    </div>
+                `;
+            } else if (fileType === 'application/msword' || fileType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+                const blob = base64ToBlob(fileData, fileType);
+                const url = URL.createObjectURL(blob);
+                viewerHtml = `
+                    <div class="file-viewer">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h3><i class="fas fa-file-word" style="color: #2b579a;"></i> ${page.name}</h3>
+                            <div>
+                                <button class="btn-outline" onclick="window.open('${url}')"><i class="fas fa-external-link-alt"></i> Բացել</button>
+                                <button class="btn-outline" onclick="downloadFile('${page.id}')"><i class="fas fa-download"></i> Ներբեռնել</button>
+                            </div>
+                        </div>
+                        <div style="text-align: center; padding: 3rem;">
+                            <i class="fas fa-file-word" style="font-size: 4rem; color: #2b579a;"></i>
+                            <p>${fileName}</p>
+                            <button class="btn-primary" onclick="window.open('${url}')">Բացել DOC ֆայլը</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                viewerHtml = `
+                    <div class="file-viewer">
+                        <div style="text-align: center; padding: 3rem;">
+                            <i class="fas fa-file" style="font-size: 4rem;"></i>
+                            <h3>${page.name}</h3>
+                            <p>${fileName}</p>
+                            <button class="btn-primary" onclick="downloadFile('${page.id}')"><i class="fas fa-download"></i> Ներբեռնել</button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('dynamicContent').innerHTML = viewerHtml;
+        }
+        
+        // Рендер главной страницы
+        function renderHome() {
+            document.getElementById('currentLocation').innerHTML = 'Բարի գալուստ';
+            let html = `
+                <div style="text-align: center; padding: 2rem;">
+                    <h1 class="constitution-title">YourTigranMods</h1>
+                    <h2>Իրավական Տեղեկատվական Համակարգ</h2>
+                    <p style="margin-top: 1rem;">Հայաստանի Հանրապետության օրենսդրական ակտերի էլեկտրոնային պաշտոնական հրապարակում</p>
+                </div>
+                <div class="page-manager" style="margin-top: 2rem;">
+            `;
+            
+            pages.forEach(page => {
+                html += `
+                    <div class="page-card" onclick="loadPage(${page.id})">
+                        <i class="fas ${page.icon}" style="font-size: 2rem; color: var(--secondary); margin-bottom: 0.5rem; display: inline-block;"></i>
+                        <h3>${page.name}</h3>
+                        <p>${page.file ? '📄 Փաստաթուղթ կցված է' : '📭 Փաստաթուղթ չկա'}</p>
+                    </div>
+                `;
+            });
+            
+            html += `</div>`;
+            document.getElementById('dynamicContent').innerHTML = html;
+        }
+        
+        // Рендер навигации
+        function renderNavigation() {
+            const navContainer = document.getElementById('navContainer');
+            navContainer.innerHTML = pages.map(page => `
+                <a class="nav-item" onclick="loadPage(${page.id})">${page.name}</a>
+            `).join('');
+        }
+        
+        // Админ панель
+        function renderAdminPanel() {
+            const container = document.getElementById('pageManager');
+            container.innerHTML = pages.map(page => `
+                <div class="page-card">
+                    <h3><i class="fas ${page.icon}"></i> ${page.name}</h3>
+                    <div class="file-info">
+                        ${page.file ? `<strong>Ֆայլ:</strong> ${page.fileName}<br><small>${page.fileType}</small>` : '<span style="color: #e74c3c;">Ֆայլ չկա</span>'}
+                    </div>
+                    <div class="upload-area" id="uploadArea${page.id}" onclick="document.getElementById('fileInput${page.id}').click()">
+                        <i class="fas fa-cloud-upload-alt" style="font-size: 2rem;"></i>
+                        <p>Կտտացրեք կամ քաշեք ֆայլը այստեղ</p>
+                        <input type="file" id="fileInput${page.id}" style="display: none;" accept=".pdf,.txt,.doc,.docx,.jpg,.png,.gif">
+                    </div>
+                    ${page.file ? `<button class="btn-danger" onclick="deleteFile(${page.id})"><i class="fas fa-trash"></i> Ջնջել</button>` : ''}
+                </div>
+            `).join('');
+            
+            // Добавляем обработчики для каждой страницы
+            pages.forEach(page => {
+                const input = document.getElementById(`fileInput${page.id}`);
+                const area = document.getElementById(`uploadArea${page.id}`);
+                
+                if (input) {
+                    input.onchange = (e) => uploadFile(page.id, e.target.files[0]);
+                    
+                    if (area) {
+                        area.ondragover = (e) => { e.preventDefault(); area.classList.add('drag-over'); };
+                        area.ondragleave = () => area.classList.remove('drag-over');
+                        area.ondrop = (e) => {
+                            e.preventDefault();
+                            area.classList.remove('drag-over');
+                            const file = e.dataTransfer.files[0];
+                            if (file) uploadFile(page.id, file);
+                        };
+                    }
+                }
+            });
+        }
+        
+        // Загрузка файла
+        async function uploadFile(pageId, file) {
+            if (!file) return;
+            
+            showLoading(true);
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64 = e.target.result.split(',')[1] || btoa(e.target.result);
+                const page = pages.find(p => p.id === pageId);
+                page.file = base64;
+                page.fileType = file.type;
+                page.fileName = file.name;
+                
+                saveFilesToStorage();
+                renderAdminPanel();
+                showLoading(false);
+                showToast(`${page.name} ֆայլը հաջողությամբ ավելացվել է`, 'success');
+                
+                if (currentPage == pageId) loadPage(pageId);
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // Удаление файла
+        function deleteFile(pageId) {
+            const page = pages.find(p => p.id === pageId);
+            page.file = null;
+            page.fileType = null;
+            page.fileName = null;
+            
+            saveFilesToStorage();
+            renderAdminPanel();
+            showToast(`${page.name} ֆայլը ջնջված է`, 'error');
+            
+            if (currentPage == pageId) loadPage(pageId);
+        }
+        
+        // Скачивание файла
+        function downloadFile(pageId) {
+            const page = pages.find(p => p.id === pageId);
+            if (!page.file) return;
+            
+            const blob = base64ToBlob(page.file, page.fileType);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = page.fileName || `document_${pageId}`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        // Helper: base64 to Blob
+        function base64ToBlob(base64, type) {
+            const byteCharacters = atob(base64);
+            const byteNumbers = new Array(byteCharacters.length);
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+            }
+            const byteArray = new Uint8Array(byteNumbers);
+            return new Blob([byteArray], { type: type });
+        }
+        
+        // Helper: escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Админ панель
+        function openAdminPanel() {
+            if (!currentUser) {
+                document.getElementById('loginModal').classList.add('active');
+                return;
+            }
+            document.getElementById('adminPanel').classList.add('active');
+            renderAdminPanel();
+        }
+        
+        function closeAdminPanel() {
+            document.getElementById('adminPanel').classList.remove('active');
+        }
+        
+        // Логин
+        function login(email, password) {
+            const user = users.find(u => u.email === email && u.password === password);
+            if (user) {
+                currentUser = user;
+                document.getElementById('userStatus').innerHTML = `<i class="fas fa-user-shield"></i> ${user.username} <button class="btn-outline" style="margin-left: 10px; padding: 2px 8px;" onclick="logout()">Ելք</button>`;
+                document.getElementById('loginModal').classList.remove('active');
+                showToast(`Բարի գալուստ, ${user.username}!`, 'success');
+                return true;
+            }
+            document.getElementById('loginError').style.display = 'block';
+            document.getElementById('loginError').textContent = 'Սխալ էլ․ հասցե կամ գաղտնաբառ';
+            return false;
+        }
+        
+        function logout() {
+            currentUser = null;
+            document.getElementById('userStatus').innerHTML = '';
+            document.getElementById('adminPanel').classList.remove('active');
+            showToast('Դուք դուրս եք եկել համակարգից', 'info');
+        }
+        
+        // Event Listeners
+        document.getElementById('adminBtn').onclick = openAdminPanel;
+        document.getElementById('closeAdminPanelBtn').onclick = closeAdminPanel;
+        
+        document.getElementById('loginSubmit').onclick = () => {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            login(email, password);
+        };
+        
+        document.getElementById('loginEmail').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') document.getElementById('loginSubmit').click();
+        });
+        document.getElementById('loginPassword').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') document.getElementById('loginSubmit').click();
+        });
+        
+        // Закрытие модалки по клику вне
+        document.getElementById('loginModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('loginModal')) {
+                document.getElementById('loginModal').classList.remove('active');
+            }
+        });
+        
+        // Инициализация
+        loadFilesFromStorage();
+        renderNavigation();
+        renderHome();
+        
+        // Проверка сохранённой сессии
+        const savedUser = localStorage.getItem('yourtigranmods_user');
+        if (savedUser) {
+            const user = JSON.parse(savedUser);
+            if (users.find(u => u.email === user.email)) {
+                currentUser = user;
+                document.getElementById('userStatus').innerHTML = `<i class="fas fa-user-shield"></i> ${user.username} <button class="btn-outline" style="margin-left: 10px; padding: 2px 8px;" onclick="logout()">Ելք</button>`;
+            }
+        }
+        
+        // Сохраняем сессию
+        function saveSession(user) {
+            localStorage.setItem('yourtigranmods_user', JSON.stringify(user));
+        }
+        
+        // Переопределяем login для сохранения сессии
+        const originalLogin = login;
+        window.login = function(email, password) {
+            const result = originalLogin(email, password);
+            if (result && currentUser) saveSession(currentUser);
+            return result;
+        };
+        
+        // Экспорт глобальных функций
+        window.loadPage = loadPage;
+        window.openAdminPanel = openAdminPanel;
+        window.downloadFile = downloadFile;
+        window.deleteFile = deleteFile;
+        window.logout = logout;
+    </script>
+</body>
+</html>
