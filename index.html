@@ -160,11 +160,30 @@
             cursor: pointer;
         }
         
-        /* File Viewer */
-        .file-viewer {
-            margin-top: 1rem;
+        /* File Viewer - ТЕКСТОВЫЙ РЕЖИМ */
+        .text-viewer {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 8px;
+            font-family: 'Inter', 'Noto Sans Armenian', monospace;
+            white-space: pre-wrap;
+            line-height: 1.8;
+            max-height: 70vh;
+            overflow-y: auto;
+            font-size: 1rem;
         }
         
+        .text-viewer h1, .text-viewer h2, .text-viewer h3 {
+            color: var(--primary);
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .text-viewer p {
+            margin-bottom: 1rem;
+        }
+        
+        /* PDF Viewer */
         .pdf-viewer {
             width: 100%;
             height: 80vh;
@@ -172,17 +191,7 @@
             border-radius: 8px;
         }
         
-        .text-viewer {
-            background: #f8f9fa;
-            padding: 2rem;
-            border-radius: 8px;
-            font-family: monospace;
-            white-space: pre-wrap;
-            line-height: 1.6;
-            max-height: 70vh;
-            overflow-y: auto;
-        }
-        
+        /* Image Viewer */
         .image-viewer {
             max-width: 100%;
             border-radius: 8px;
@@ -218,7 +227,7 @@
         
         .page-manager {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
             gap: 1.5rem;
             margin-top: 1.5rem;
         }
@@ -241,12 +250,6 @@
             margin-bottom: 0.5rem;
         }
         
-        .page-card p {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            margin-bottom: 1rem;
-        }
-        
         .file-info {
             background: rgba(0,0,0,0.05);
             padding: 0.5rem;
@@ -263,6 +266,7 @@
             text-align: center;
             margin: 1rem 0;
             transition: 0.3s;
+            cursor: pointer;
         }
         
         .upload-area.drag-over {
@@ -319,10 +323,6 @@
             border-radius: 8px;
             cursor: pointer;
             font-size: 1rem;
-        }
-        
-        .modal-content button:hover {
-            background: var(--primary-light);
         }
         
         .error-msg {
@@ -473,25 +473,35 @@
             font-size: 0.85rem;
         }
         
+        /* Document Container */
+        .document-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .document-title {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--secondary);
+        }
+        
         /* Responsive */
         @media (max-width: 768px) {
             .main-container {
                 padding: 1rem;
             }
-            
             .content-area {
                 padding: 1rem;
             }
-            
             .page-manager {
                 grid-template-columns: 1fr;
             }
-            
             .header-container {
                 flex-direction: column;
                 text-align: center;
             }
-            
             .nav {
                 top: 110px;
             }
@@ -541,7 +551,6 @@
             <h2><i class="fas fa-crown"></i> Админ Панель - YourTigranMods</h2>
             <button class="btn-secondary" id="closeAdminPanelBtn">Փակել</button>
         </div>
-        
         <div class="page-manager" id="pageManager"></div>
     </div>
     
@@ -574,18 +583,18 @@
         
         // Страницы (можно добавлять сколько угодно)
         let pages = [
-            { id: 1, name: "Սահմանադրություն", nameRu: "Конституция", nameEn: "Constitution", icon: "fa-gavel", file: null, fileType: null, fileName: null },
-            { id: 2, name: "Քաղաքացիական օրենսգիրք", nameRu: "Гражданский кодекс", nameEn: "Civil Code", icon: "fa-book", file: null, fileType: null, fileName: null },
-            { id: 3, name: "Քրեական օրենսգիրք", nameRu: "Уголовный кодекс", nameEn: "Criminal Code", icon: "fa-balance-scale", file: null, fileType: null, fileName: null },
-            { id: 4, name: "Աշխատանքային օրենսգիրք", nameRu: "Трудовой кодекс", nameEn: "Labor Code", icon: "fa-briefcase", file: null, fileType: null, fileName: null },
-            { id: 5, name: "Ընտանեկան օրենսգիրք", nameRu: "Семейный кодекс", nameEn: "Family Code", icon: "fa-heart", file: null, fileType: null, fileName: null },
-            { id: 6, name: "Հարկային օրենսգիրք", nameRu: "Налоговый кодекс", nameEn: "Tax Code", icon: "fa-chart-line", file: null, fileType: null, fileName: null },
-            { id: 7, name: "Վարչական օրենսգիրք", nameRu: "Административный кодекс", nameEn: "Administrative Code", icon: "fa-building", file: null, fileType: null, fileName: null },
-            { id: 8, name: "Դատական օրենսգիրք", nameRu: "Судебный кодекс", nameEn: "Judicial Code", icon: "fa-gavel", file: null, fileType: null, fileName: null },
-            { id: 9, name: "Կառավարության որոշումներ", nameRu: "Постановления Правительства", nameEn: "Government Decrees", icon: "fa-file-alt", file: null, fileType: null, fileName: null },
-            { id: 10, name: "Դատական վճիռներ", nameRu: "Судебные решения", nameEn: "Court Decisions", icon: "fa-file-signature", file: null, fileType: null, fileName: null },
-            { id: 11, name: "Միջազգային պայմանագրեր", nameRu: "Международные договоры", nameEn: "International Treaties", icon: "fa-globe", file: null, fileType: null, fileName: null },
-            { id: 12, name: "Իրավական բառարան", nameRu: "Юридический словарь", nameEn: "Legal Dictionary", icon: "fa-search", file: null, fileType: null, fileName: null }
+            { id: 1, name: "Սահմանադրություն", nameRu: "Конституция", nameEn: "Constitution", icon: "fa-gavel", file: null, fileType: null, fileName: null, fileText: null },
+            { id: 2, name: "Քաղաքացիական օրենսգիրք", nameRu: "Гражданский кодекс", nameEn: "Civil Code", icon: "fa-book", file: null, fileType: null, fileName: null, fileText: null },
+            { id: 3, name: "Քրեական օրենսգիրք", nameRu: "Уголовный кодекс", nameEn: "Criminal Code", icon: "fa-balance-scale", file: null, fileType: null, fileName: null, fileText: null },
+            { id: 4, name: "Աշխատանքային օրենսգիրք", nameRu: "Трудовой кодекс", nameEn: "Labor Code", icon: "fa-briefcase", file: null, fileType: null, fileName: null, fileText: null },
+            { id: 5, name: "Ընտանեկան օրենսգիրք", nameRu: "Семейный кодекс", nameEn: "Family Code", icon: "fa-heart", file: null, fileType: null, fileName: null, fileText: null },
+            { id: 6, name: "Հարկային օրենսգիրք", nameRu: "Налоговый кодекс", nameEn: "Tax Code", icon: "fa-chart-line", file: null, fileType: null, fileName: null, fileText: null },
+            { id: 7, name: "Վարչական օրենսգիրք", nameRu: "Административный кодекс", nameEn: "Administrative Code", icon: "fa-building", file: null, fileType: null, fileName: null, fileText: null },
+            { id: 8, name: "Դատական օրենսգիրք", nameRu: "Судебный кодекс", nameEn: "Judicial Code", icon: "fa-gavel", file: null, fileType: null, fileName: null, fileText: null },
+            { id: 9, name: "Կառավարության որոշումներ", nameRu: "Постановления Правительства", nameEn: "Government Decrees", icon: "fa-file-alt", file: null, fileType: null, fileName: null, fileText: null },
+            { id: 10, name: "Դատական վճիռներ", nameRu: "Судебные решения", nameEn: "Court Decisions", icon: "fa-file-signature", file: null, fileType: null, fileName: null, fileText: null },
+            { id: 11, name: "Միջազգային պայմանագրեր", nameRu: "Международные договоры", nameEn: "International Treaties", icon: "fa-globe", file: null, fileType: null, fileName: null, fileText: null },
+            { id: 12, name: "Իրավական բառարան", nameRu: "Юридический словарь", nameEn: "Legal Dictionary", icon: "fa-search", file: null, fileType: null, fileName: null, fileText: null }
         ];
         
         // Загруженные файлы из localStorage
@@ -599,6 +608,7 @@
                         page.file = savedFile.file;
                         page.fileType = savedFile.fileType;
                         page.fileName = savedFile.fileName;
+                        page.fileText = savedFile.fileText;
                     }
                 });
             }
@@ -609,7 +619,8 @@
                 id: page.id,
                 file: page.file,
                 fileType: page.fileType,
-                fileName: page.fileName
+                fileName: page.fileName,
+                fileText: page.fileText
             }));
             localStorage.setItem('yourtigranmods_files', JSON.stringify(files));
         }
@@ -620,7 +631,6 @@
             { id: 2, username: 'Admin', email: 'admin@yourtigranmods.org', role: 'admin', password: 'AdminVIP2024' }
         ];
         
-        // Показать уведомление
         function showToast(message, type = 'success') {
             const toast = document.createElement('div');
             toast.className = 'toast';
@@ -630,7 +640,6 @@
             setTimeout(() => toast.remove(), 3000);
         }
         
-        // Показать лоадер
         function showLoading(show) {
             const loader = document.getElementById('loadingOverlay');
             if (show) loader.classList.add('active');
@@ -658,7 +667,12 @@
             document.getElementById('currentLocation').innerHTML = `<a onclick="loadPage('home')">Գլխավոր</a> / ${page.name}`;
             
             if (page.file && page.fileType) {
-                renderFileViewer(page);
+                // Для TXT файлов показываем текст напрямую
+                if (page.fileType === 'text/plain' || (page.fileName && page.fileName.endsWith('.txt'))) {
+                    renderTextContent(page);
+                } else {
+                    renderFileViewer(page);
+                }
             } else {
                 document.getElementById('dynamicContent').innerHTML = `
                     <div style="text-align: center; padding: 4rem;">
@@ -672,7 +686,47 @@
             showLoading(false);
         }
         
-        // Рендер файла
+        // Отображение текстового содержимого (РАСПАКОВАННЫЙ ТЕКСТ)
+        function renderTextContent(page) {
+            let text = '';
+            if (page.fileText) {
+                text = page.fileText;
+            } else if (page.file) {
+                try {
+                    text = atob(page.file);
+                    page.fileText = text;
+                    saveFilesToStorage();
+                } catch(e) {
+                    text = 'Ֆայլը չի կարող ցուցադրվել որպես տեքստ';
+                }
+            }
+            
+            // Форматируем текст для красивого отображения
+            let formattedText = text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\n/g, '<br>');
+            
+            // Простое форматирование заголовков
+            formattedText = formattedText.replace(/^([Ա-Ֆ][^՞\n]+?)\n/gm, '<h3>$1</h3>');
+            formattedText = formattedText.replace(/^(Հոդված\s+\d+[^՞\n]*)/gm, '<strong style="color: var(--secondary);">$1</strong>');
+            
+            const html = `
+                <div class="document-container">
+                    <h2 class="document-title"><i class="fas ${page.icon}"></i> ${page.name}</h2>
+                    <div class="text-viewer">
+                        ${formattedText}
+                    </div>
+                    <div style="margin-top: 1rem; text-align: center;">
+                        <button class="btn-outline" onclick="downloadFile(${page.id})"><i class="fas fa-download"></i> Ներբեռնել ֆայլը</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('dynamicContent').innerHTML = html;
+        }
+        
+        // Отображение PDF/изображений
         function renderFileViewer(page) {
             const fileData = page.file;
             const fileType = page.fileType;
@@ -681,31 +735,15 @@
             let viewerHtml = '';
             
             if (fileType === 'application/pdf') {
-                // Для PDF создаём blob URL
                 const blob = base64ToBlob(fileData, fileType);
                 const url = URL.createObjectURL(blob);
                 viewerHtml = `
                     <div class="file-viewer">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                             <h3><i class="fas fa-file-pdf" style="color: #e74c3c;"></i> ${page.name}</h3>
-                            <div>
-                                <button class="btn-outline" onclick="downloadFile('${page.id}')"><i class="fas fa-download"></i> Ներբեռնել</button>
-                            </div>
+                            <button class="btn-outline" onclick="downloadFile('${page.id}')"><i class="fas fa-download"></i> Ներբեռնել</button>
                         </div>
                         <iframe src="${url}" class="pdf-viewer" width="100%" height="700px"></iframe>
-                    </div>
-                `;
-            } else if (fileType === 'text/plain' || fileName?.endsWith('.txt')) {
-                const text = atob(fileData);
-                viewerHtml = `
-                    <div class="file-viewer">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                            <h3><i class="fas fa-file-alt"></i> ${page.name}</h3>
-                            <div>
-                                <button class="btn-outline" onclick="downloadFile('${page.id}')"><i class="fas fa-download"></i> Ներբեռնել</button>
-                            </div>
-                        </div>
-                        <div class="text-viewer">${escapeHtml(text)}</div>
                     </div>
                 `;
             } else if (fileType.startsWith('image/')) {
@@ -715,30 +753,9 @@
                     <div class="file-viewer">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                             <h3><i class="fas fa-file-image"></i> ${page.name}</h3>
-                            <div>
-                                <button class="btn-outline" onclick="downloadFile('${page.id}')"><i class="fas fa-download"></i> Ներբեռնել</button>
-                            </div>
+                            <button class="btn-outline" onclick="downloadFile('${page.id}')"><i class="fas fa-download"></i> Ներբեռնել</button>
                         </div>
                         <img src="${url}" class="image-viewer" style="max-width: 100%;">
-                    </div>
-                `;
-            } else if (fileType === 'application/msword' || fileType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
-                const blob = base64ToBlob(fileData, fileType);
-                const url = URL.createObjectURL(blob);
-                viewerHtml = `
-                    <div class="file-viewer">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                            <h3><i class="fas fa-file-word" style="color: #2b579a;"></i> ${page.name}</h3>
-                            <div>
-                                <button class="btn-outline" onclick="window.open('${url}')"><i class="fas fa-external-link-alt"></i> Բացել</button>
-                                <button class="btn-outline" onclick="downloadFile('${page.id}')"><i class="fas fa-download"></i> Ներբեռնել</button>
-                            </div>
-                        </div>
-                        <div style="text-align: center; padding: 3rem;">
-                            <i class="fas fa-file-word" style="font-size: 4rem; color: #2b579a;"></i>
-                            <p>${fileName}</p>
-                            <button class="btn-primary" onclick="window.open('${url}')">Բացել DOC ֆայլը</button>
-                        </div>
                     </div>
                 `;
             } else {
@@ -765,6 +782,7 @@
                     <h1 class="constitution-title">YourTigranMods</h1>
                     <h2>Իրավական Տեղեկատվական Համակարգ</h2>
                     <p style="margin-top: 1rem;">Հայաստանի Հանրապետության օրենսդրական ակտերի էլեկտրոնային պաշտոնական հրապարակում</p>
+                    <p style="margin-top: 0.5rem;">Ընտրեք փաստաթուղթը ներքևի ցանկից</p>
                 </div>
                 <div class="page-manager" style="margin-top: 2rem;">
             `;
@@ -775,6 +793,7 @@
                         <i class="fas ${page.icon}" style="font-size: 2rem; color: var(--secondary); margin-bottom: 0.5rem; display: inline-block;"></i>
                         <h3>${page.name}</h3>
                         <p>${page.file ? '📄 Փաստաթուղթ կցված է' : '📭 Փաստաթուղթ չկա'}</p>
+                        ${page.file ? '<small style="color: green;">✅ Պատրաստ է դիտման</small>' : '<small style="color: gray;">⏳ Դեռ չի ավելացվել</small>'}
                     </div>
                 `;
             });
@@ -798,18 +817,18 @@
                 <div class="page-card">
                     <h3><i class="fas ${page.icon}"></i> ${page.name}</h3>
                     <div class="file-info">
-                        ${page.file ? `<strong>Ֆայլ:</strong> ${page.fileName}<br><small>${page.fileType}</small>` : '<span style="color: #e74c3c;">Ֆայլ չկա</span>'}
+                        ${page.file ? `<strong>📄 Ֆայլ:</strong> ${page.fileName}<br><strong>📁 Տիպ:</strong> ${page.fileType}<br><strong>📏 Չափ:</strong> ${Math.round(page.file.length * 0.75 / 1024)} KB` : '<span style="color: #e74c3c;">📭 Ֆայլ չկա</span>'}
                     </div>
                     <div class="upload-area" id="uploadArea${page.id}" onclick="document.getElementById('fileInput${page.id}').click()">
                         <i class="fas fa-cloud-upload-alt" style="font-size: 2rem;"></i>
-                        <p>Կտտացրեք կամ քաշեք ֆայլը այստեղ</p>
-                        <input type="file" id="fileInput${page.id}" style="display: none;" accept=".pdf,.txt,.doc,.docx,.jpg,.png,.gif">
+                        <p>📤 Կտտացրեք կամ քաշեք ֆայլը այստեղ</p>
+                        <p style="font-size: 0.7rem; margin-top: 0.5rem;">Աջակցվող ֆորմատներ՝ .txt, .pdf, .doc, .jpg, .png</p>
+                        <input type="file" id="fileInput${page.id}" style="display: none;" accept=".txt,.pdf,.doc,.docx,.jpg,.png,.gif">
                     </div>
-                    ${page.file ? `<button class="btn-danger" onclick="deleteFile(${page.id})"><i class="fas fa-trash"></i> Ջնջել</button>` : ''}
+                    ${page.file ? `<button class="btn-danger" onclick="deleteFile(${page.id})"><i class="fas fa-trash"></i> Ջնջել ֆայլը</button>` : ''}
                 </div>
             `).join('');
             
-            // Добавляем обработчики для каждой страницы
             pages.forEach(page => {
                 const input = document.getElementById(`fileInput${page.id}`);
                 const area = document.getElementById(`uploadArea${page.id}`);
@@ -845,10 +864,21 @@
                 page.fileType = file.type;
                 page.fileName = file.name;
                 
+                // Если это текстовый файл, сохраняем текст отдельно для быстрого отображения
+                if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
+                    try {
+                        page.fileText = atob(base64);
+                    } catch(e) {
+                        page.fileText = null;
+                    }
+                } else {
+                    page.fileText = null;
+                }
+                
                 saveFilesToStorage();
                 renderAdminPanel();
                 showLoading(false);
-                showToast(`${page.name} ֆայլը հաջողությամբ ավելացվել է`, 'success');
+                showToast(`✅ ${page.name} - ֆայլը հաջողությամբ ավելացվել է`, 'success');
                 
                 if (currentPage == pageId) loadPage(pageId);
             };
@@ -861,10 +891,11 @@
             page.file = null;
             page.fileType = null;
             page.fileName = null;
+            page.fileText = null;
             
             saveFilesToStorage();
             renderAdminPanel();
-            showToast(`${page.name} ֆայլը ջնջված է`, 'error');
+            showToast(`🗑️ ${page.name} - ֆայլը ջնջված է`, 'error');
             
             if (currentPage == pageId) loadPage(pageId);
         }
@@ -885,7 +916,6 @@
             URL.revokeObjectURL(url);
         }
         
-        // Helper: base64 to Blob
         function base64ToBlob(base64, type) {
             const byteCharacters = atob(base64);
             const byteNumbers = new Array(byteCharacters.length);
@@ -894,13 +924,6 @@
             }
             const byteArray = new Uint8Array(byteNumbers);
             return new Blob([byteArray], { type: type });
-        }
-        
-        // Helper: escape HTML
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
         }
         
         // Админ панель
@@ -924,11 +947,11 @@
                 currentUser = user;
                 document.getElementById('userStatus').innerHTML = `<i class="fas fa-user-shield"></i> ${user.username} <button class="btn-outline" style="margin-left: 10px; padding: 2px 8px;" onclick="logout()">Ելք</button>`;
                 document.getElementById('loginModal').classList.remove('active');
-                showToast(`Բարի գալուստ, ${user.username}!`, 'success');
+                showToast(`👋 Բարի գալուստ, ${user.username}!`, 'success');
                 return true;
             }
             document.getElementById('loginError').style.display = 'block';
-            document.getElementById('loginError').textContent = 'Սխալ էլ․ հասցե կամ գաղտնաբառ';
+            document.getElementById('loginError').textContent = '❌ Սխալ էլ․ հասցե կամ գաղտնաբառ';
             return false;
         }
         
@@ -936,7 +959,7 @@
             currentUser = null;
             document.getElementById('userStatus').innerHTML = '';
             document.getElementById('adminPanel').classList.remove('active');
-            showToast('Դուք դուրս եք եկել համակարգից', 'info');
+            showToast('👋 Դուք դուրս եք եկել համակարգից', 'info');
         }
         
         // Event Listeners
@@ -956,7 +979,6 @@
             if (e.key === 'Enter') document.getElementById('loginSubmit').click();
         });
         
-        // Закрытие модалки по клику вне
         document.getElementById('loginModal').addEventListener('click', (e) => {
             if (e.target === document.getElementById('loginModal')) {
                 document.getElementById('loginModal').classList.remove('active');
@@ -968,7 +990,7 @@
         renderNavigation();
         renderHome();
         
-        // Проверка сохранённой сессии
+        // Сохранение сессии
         const savedUser = localStorage.getItem('yourtigranmods_user');
         if (savedUser) {
             const user = JSON.parse(savedUser);
@@ -978,12 +1000,10 @@
             }
         }
         
-        // Сохраняем сессию
         function saveSession(user) {
             localStorage.setItem('yourtigranmods_user', JSON.stringify(user));
         }
         
-        // Переопределяем login для сохранения сессии
         const originalLogin = login;
         window.login = function(email, password) {
             const result = originalLogin(email, password);
@@ -991,7 +1011,7 @@
             return result;
         };
         
-        // Экспорт глобальных функций
+        // Глобальные функции
         window.loadPage = loadPage;
         window.openAdminPanel = openAdminPanel;
         window.downloadFile = downloadFile;
